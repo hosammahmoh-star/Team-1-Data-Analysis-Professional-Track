@@ -1,7 +1,7 @@
 # 01_Python_Cleaning
 
 The three notebooks that clean the raw files of the DataCo Smart Supply Chain project.
-Run them in the order below. Each one has a written walkthrough PDF in its dataset folder.
+Run them in the order below.
 
 | # | Notebook | Raw input | Documented output |
 |---|----------|-----------|-------------------|
@@ -57,8 +57,8 @@ lists exactly the columns of the cleaned orders file.
 
 ## Data
 
-The raw and cleaned files are large (95 MB and 72 MB for the orders table), so they are kept
-in Git LFS and also on Google Drive.
+The raw and cleaned files are large (95 MB and 72 MB for the orders table), so they are kept on
+Google Drive rather than in the repository.
 
 Two Drive folders hold them: [Data](https://drive.google.com/drive/folders/1xzZh59-H70qDerSCG8NNFvxMMJ8OMcFD)
 has the three original files, and [Data_Cleaned](https://drive.google.com/drive/folders/1NUS_ynmGTVeHw-pR4-xnAVpAqepHrdty)
@@ -78,7 +78,7 @@ Drive as spreadsheets: [DataCo_cleaned.xlsx](https://docs.google.com/spreadsheet
 
 ## Where the cleaned data goes next
 
-`02_python_processing` -> `03_sql_database` -> `04_PowerBI_Dashboard` -> `05_Interactive_Web_App`.
+`02_sql_database` -> `04_PowerBI_Dashboard` -> `05_Interactive_Web_App`.
 The numbers used in the report, the SQL views and the web app are all built on the cleaned
 tables above.
 
@@ -87,3 +87,4 @@ tables above.
 The orders dataset is the public DataCo Smart Supply Chain dataset: Constante, F., Silva, F.,
 Pereira, A. (2019). *DataCo Smart Supply Chain for Big Data Analysis*. Mendeley Data,
 Version 5. DOI 10.17632/8gx2fvg2k6.5.
+
