@@ -78,7 +78,7 @@ Drive as spreadsheets: [DataCo_cleaned.xlsx](https://docs.google.com/spreadsheet
 
 ## Where the cleaned data goes next
 
-`02_sql_database` -> `04_PowerBI_Dashboard` -> `05_Interactive_Web_App`.
+`02_sql_database` -> `03_PowerBI_Dashboard` -> `04_Interactive_Web_App`.
 The numbers used in the report, the SQL views and the web app are all built on the cleaned
 tables above.
 
