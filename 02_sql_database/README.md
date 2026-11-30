@@ -91,5 +91,5 @@ SQL Server instance as part of that review, so the first run on a new machine is
 
 ## Where the data goes next
 
-`04_PowerBI_Dashboard` and `05_Interactive_Web_App` read the same tables and views, so a change
+`03_PowerBI_Dashboard` and `04_Interactive_Web_App` read the same tables and views, so a change
 to a view here changes the numbers there too.
