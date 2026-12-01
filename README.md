@@ -15,11 +15,12 @@ The project follows the data from the raw files to a tool the operations team ca
 |---|---|---|
 | 1 | [`01_Python_Cleaning`](01_Python_Cleaning) | Three notebooks clean the orders (180,519 rows), the web access logs (466,728 rows after removing duplicates) and the data dictionary. |
 | 2 | [`02_sql_database`](02_sql_database) | SQL Server database `SupplyChain_DB`: star schema, load scripts, indexes, checks and views (including on-time, in-full and OTIF). |
-| 3 | [`03_PowerBI_Dashboard`](03_PowerBI_Dashboard) | Power BI dashboard on the database views. [PENDING: dashboard file and screenshots] |
+| 3 | [`03_PowerBI_Dashboard`](03_PowerBI_Dashboard) | Power BI dashboard on the database views. Five-page report (PDF): [`PowerBI_Dashboard.pdf`](03_PowerBI_Dashboard/PowerBI_Dashboard.pdf). |
 | 4 | [`04_Interactive_Web_App`](04_Interactive_Web_App) | Web app and Android app: order follow-up, late-risk calculator, full dashboard. |
+| 5 | [`05_Machine_Learning`](05_Machine_Learning) | Late-delivery prediction notebook: order-level data, time split, model comparison and a small decision tree (72.4% accuracy vs 57.2% baseline). |
 | App | [`mobile_app`](04_Interactive_Web_App/mobile_app) | Android wrapper (Capacitor) that opens the web app. |
 
-Machine learning: a late-delivery model was trained on time-split data. The web app does not run the model, it uses simple rules exported from it (First Class 100% late, Second Class 80%, Standard Class 40%, Same Day 0% before 12:00 and 100% after). [PENDING: ML notebook and its folder in the repo]
+Machine learning: a late-delivery model was trained on time-split data. The web app does not run the model, it uses simple rules exported from it (First Class 100% late, Second Class 80%, Standard Class 40%, Same Day 0% before 12:00 and 100% after). See [`05_Machine_Learning`](05_Machine_Learning).
 
 ## Try it
 
@@ -40,8 +41,9 @@ Source: DataCo Smart Supply Chain dataset (orders, web access logs, data diction
 
 1. Run the three notebooks in `01_Python_Cleaning` (order in its README).
 2. Run the scripts in `02_sql_database` in the order listed in its README.
-3. Open the Power BI file on the database. [PENDING]
+3. Read the Power BI report in `03_PowerBI_Dashboard`.
 4. Open the web app link above, or serve `04_Interactive_Web_App/web_app` from any static host.
+5. Read the notebook in `05_Machine_Learning` (it needs the cleaned orders file).
 
 ## Team
 
