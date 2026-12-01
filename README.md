@@ -17,7 +17,7 @@ The project follows the data from the raw files to a tool the operations team ca
 | 2 | [`02_sql_database`](02_sql_database) | SQL Server database `SupplyChain_DB`: star schema, load scripts, indexes, checks and views (including on-time, in-full and OTIF). |
 | 3 | [`03_PowerBI_Dashboard`](03_PowerBI_Dashboard) | Power BI dashboard on the database views. [PENDING: dashboard file and screenshots] |
 | 4 | [`04_Interactive_Web_App`](04_Interactive_Web_App) | Web app and Android app: order follow-up, late-risk calculator, full dashboard. |
-| App | [`mobile_app`](mobile_app) | Android wrapper (Capacitor) that opens the web app. |
+| App | [`mobile_app`](04_Interactive_Web_App/mobile_app) | Android wrapper (Capacitor) that opens the web app. |
 
 Machine learning: a late-delivery model was trained on time-split data. The web app does not run the model, it uses simple rules exported from it (First Class 100% late, Second Class 80%, Standard Class 40%, Same Day 0% before 12:00 and 100% after). [PENDING: ML notebook and its folder in the repo]
 
