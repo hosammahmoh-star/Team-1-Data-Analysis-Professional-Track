@@ -60,7 +60,7 @@ Browser (plain HTML and JavaScript) -> Google Apps Script web service -> Google 
     firebase.json          hosting settings
     firebaserc             project settings (rename to .firebaserc to use with the Firebase CLI)
   mobile_app/
-    mobile_app_README.md   APK link and install steps
+    README.md   APK link and install steps
     capacitor.config.json  Android wrapper settings
     package.json           Capacitor dependencies
 ```
