@@ -56,4 +56,4 @@ Source: DataCo Smart Supply Chain dataset (orders, web access logs, data diction
 | Fatma Mohamad Ahmad | Power BI dashboard |
 | Hossam Mahmoud Mohamed | Team leader, machine learning and web app |
 
-Supervisor: Dr. Eman Ghanem. [CONFIRM the part of each member before submitting]
+Supervisor: Dr. Eman Ghanem. 
