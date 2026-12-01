@@ -1,1 +1,57 @@
-# Team-1-Data-Analysis-Professional-Track
+# DataCo Smart Supply Chain
+
+**Late delivery analysis and order follow-up tool for the DataCo supply chain data.**
+Graduation project of the DEPI / ITC Data Analyst Professional Track, Team 1 (group ITC_ONL5_DAT3_G1). Supervisor: Dr. Eman Ghanem.
+
+## The problem
+
+In the DataCo data, 57.3% of valid orders arrive late (36,048 of 62,897 valid orders out of 65,752 orders), the average delay is 0.93 days, and 4.3% of orders are canceled or flagged. First Class promises 1 day and takes 2, and Second Class promises 2 days and takes 4. Sales are $36.78M and profit is $3.97M (margin 12.0%), and 18.7% of order lines lose money.
+
+## What we built
+
+The project follows the data from the raw files to a tool the operations team can use:
+
+| Step | Folder | What it does |
+|---|---|---|
+| 1 | [`01_Python_Cleaning`](01_Python_Cleaning) | Three notebooks clean the orders (180,519 rows), the web access logs (466,728 rows after removing duplicates) and the data dictionary. |
+| 2 | [`02_sql_database`](02_sql_database) | SQL Server database `SupplyChain_DB`: star schema, load scripts, indexes, checks and views (including on-time, in-full and OTIF). |
+| 3 | [`03_PowerBI_Dashboard`](03_PowerBI_Dashboard) | Power BI dashboard on the database views. [PENDING: dashboard file and screenshots] |
+| 4 | [`04_Interactive_Web_App`](04_Interactive_Web_App) | Web app and Android app: order follow-up, late-risk calculator, full dashboard. |
+| App | [`mobile_app`](mobile_app) | Android wrapper (Capacitor) that opens the web app. |
+
+Machine learning: a late-delivery model was trained on time-split data. The web app does not run the model, it uses simple rules exported from it (First Class 100% late, Second Class 80%, Standard Class 40%, Same Day 0% before 12:00 and 100% after). [PENDING: ML notebook and its folder in the repo]
+
+## Try it
+
+| What | Link |
+|---|---|
+| Web app | https://supplychain-tracker-t1.web.app |
+| Android app (APK, 4.1 MB) | https://drive.google.com/file/d/1UQZjipKtlBYdncFEM6Vo8bFVthphh5hP/view?usp=sharing |
+| Demo video | [PENDING: Drive link] |
+| Presentation | [PENDING: link] |
+
+The Orders and Late risk tabs of the web app use a sample of 1,000 orders. The Dashboard tab uses all the data.
+
+## Data
+
+Source: DataCo Smart Supply Chain dataset (orders, web access logs, data dictionary). Raw and cleaned files are on Drive, see the links in [`01_Python_Cleaning/README.md`](01_Python_Cleaning/README.md). Large data files are not stored in this repository.
+
+## How to run, in short
+
+1. Run the three notebooks in `01_Python_Cleaning` (order in its README).
+2. Run the scripts in `02_sql_database` in the order listed in its README.
+3. Open the Power BI file on the database. [PENDING]
+4. Open the web app link above, or serve `04_Interactive_Web_App/web_app` from any static host.
+
+## Team
+
+| Name | Part |
+|---|---|
+| Mohamed Alaa Eldin Tawfik | Python data cleaning |
+| Abdullah Mahmoud Soliman | SQL database design |
+| Ibrahim Mohamed Kamel | Advanced SQL and OTIF analysis |
+| Amira Fawzy Yacoub | DAX and data model |
+| Fatma Mohamad Ahmad | Power BI dashboard |
+| Hossam Mahmoud Mohamed | Team leader, machine learning and web app |
+
+Supervisor: Dr. Eman Ghanem. [CONFIRM the part of each member before submitting]
