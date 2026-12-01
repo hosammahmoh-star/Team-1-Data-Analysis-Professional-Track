@@ -28,8 +28,8 @@ Machine learning: a late-delivery model was trained on time-split data. The web 
 |---|---|
 | Web app | https://supplychain-tracker-t1.web.app |
 | Android app (APK, 4.1 MB) | https://drive.google.com/file/d/1UQZjipKtlBYdncFEM6Vo8bFVthphh5hP/view?usp=sharing |
-| Demo video | [PENDING: Drive link] |
-| Presentation | [PENDING: link] |
+| Demo video | https://drive.google.com/file/d/1LxU_bTA1lSH3SqLeZ5e99G1Fmpd_heC1/view?usp=drive_link |
+| Presentation | https://docs.google.com/presentation/d/1oJmZPXHhGSp_XAowh3VNbEEVr-QkABYe/edit?usp=drive_link&ouid=110612180259639580949&rtpof=true&sd=true |
 
 The Orders and Late risk tabs of the web app use a sample of 1,000 orders. The Dashboard tab uses all the data.
 
