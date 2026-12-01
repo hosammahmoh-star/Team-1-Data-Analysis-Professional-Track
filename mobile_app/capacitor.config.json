@@ -1,9 +1,0 @@
-{
-  "appId": "com.supplychain.tracker",
-  "appName": "DataCo Smart Supply Chain",
-  "webDir": "public",
-  "server": {
-    "url": "https://supplychain-tracker-t1.web.app",
-    "cleartext": false
-  }
-}
