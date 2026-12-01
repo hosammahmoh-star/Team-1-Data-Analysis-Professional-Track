@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#071A33" />
+  <title>DataCo Smart Supply Chain | Order Tracking and Operations</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="assets/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #071A33;
+      --surface: #102747;
+      --card: #1D3557;
+      --field: #132B49;
+      --line: #34445D;
+      --text: #FFFFFF;
+      --muted: #AAB8CC;
+      --orange: #F28C28;
+      --gold: #DFA04B;
+      --ok: #20B58A;
+      --alert: #E65353;
+      --info: #55A6DC;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 24px;
+    }
+
+    :focus-visible { outline: 2px solid var(--orange); outline-offset: 2px; }
+
+    /* Header */
+    .app-header {
+      background:
+        linear-gradient(180deg, rgba(7,26,51,0.78), rgba(7,26,51,0.96)),
+        url('assets/bg.jpg') center / cover no-repeat;
+      border-bottom: 2px solid var(--orange);
+      padding: 16px 16px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--orange);
+      color: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+    }
+
+    .brand-title h1 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.5px;
+    }
+    .brand-title h1 b { color: var(--orange); font-weight: 700; font-family: inherit; }
+    .brand-title span { font-size: 12px; color: var(--muted); }
+
+    .refresh-btn {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--line);
+      color: var(--text);
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .refresh-btn:active { transform: scale(0.96); }
+
+    .search-wrap { display: flex; gap: 8px; }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(7,26,51,0.7);
+      border: 1px solid var(--line);
+      color: var(--text);
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    .search-input::placeholder { color: var(--muted); }
+    .search-input:focus { border-color: var(--orange); outline: none; }
+
+    .search-btn {
+      background: var(--orange);
+      color: var(--bg);
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Container */
+    .container { max-width: 720px; margin: 0 auto; padding: 14px; }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--info);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      cursor: pointer;
+    }
+    .kpi-card:active { transform: scale(0.98); }
+    .kpi-card.danger  { border-left-color: var(--alert); }
+    .kpi-card.warning { border-left-color: var(--gold); }
+    .kpi-card.success { border-left-color: var(--ok); }
+
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; display: block; }
+    .kpi-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Filter chips */
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: var(--bg);
+      font-weight: 700;
+    }
+
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* Order cards */
+    .order-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--muted);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+    .order-card:hover { background: var(--card); }
+    .order-card.edge-danger  { border-left-color: var(--alert); }
+    .order-card.edge-warning { border-left-color: var(--gold); }
+    .order-card.edge-success { border-left-color: var(--ok); }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .order-id {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 17px;
+      color: var(--orange);
+    }
+
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .badge-danger  { background: rgba(230,83,83,0.18);  color: #FF8A8A; }
+    .badge-warning { background: rgba(223,160,75,0.18); color: var(--gold); }
+    .badge-success { background: rgba(32,181,138,0.18); color: #3FD0A6; }
+    .badge-muted   { background: rgba(170,184,204,0.16); color: var(--muted); }
+
+    .order-product { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+
+    .order-details-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .order-footer {
+      border-top: 1px dashed var(--line);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .action-preview {
+      color: var(--text);
+      max-width: 65%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .edit-link { color: var(--orange); font-weight: 700; }
+
+    /* Pagination */
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .page-btn {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--text);
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .page-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* Bottom sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3,12,26,0.75);
+      z-index: 100;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border-top: 3px solid var(--orange);
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px 28px;
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .modal-sheet { animation: none; } }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .modal-header h2 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .close-btn {
+      background: var(--card);
+      color: var(--text);
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .info-box {
+      background: var(--field);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .info-item span { color: var(--muted); display: block; font-size: 12px; }
+    .info-item strong { color: var(--text); font-size: 13px; font-weight: 600; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    .form-control {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .form-control:focus { border-color: var(--orange); outline: none; }
+    .form-control::placeholder { color: var(--muted); }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn-save {
+      flex: 2;
+      background: var(--orange);
+      color: var(--bg);
+      border: none;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .btn-save:disabled { opacity: 0.6; }
+    .btn-quick-deliver {
+      flex: 1;
+      background: var(--ok);
+      color: var(--bg);
+      border: none;
+      min-height: 48px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* Loader, toast, footer */
+    .loader { text-align: center; padding: 40px 20px; color: var(--muted); font-weight: 600; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--card);
+      border: 1px solid var(--orange);
+      color: var(--text);
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      z-index: 200;
+      display: none;
+      max-width: 92vw;
+    }
+
+    .site-foot { text-align: center; padding: 20px 14px 4px; }
+    .logo-row { display: flex; justify-content: space-between; align-items: center; max-width: 720px; margin: 0 auto 10px; }
+    .logo-badge {
+      width: 52px; height: 52px;
+      background: #fff;
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-badge img { width: 44px; height: 44px; object-fit: contain; }
+    .site-foot p { margin: 0; font-size: 13px; color: var(--muted); }
+
+
+    /* Info tab */
+    .info-panel { text-align: center; }
+    .info-logos { display: flex; justify-content: center; gap: 16px; margin-bottom: 12px; }
+    .info-title { font-size: 20px; }
+    .team-list { text-align: left; margin: 14px 0; display: grid; gap: 8px; }
+    .team-row { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .team-row strong { display: block; font-size: 14px; }
+    .team-row span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .info-sup { font-size: 13px; color: var(--muted); margin: 8px 0 16px; }
+    .info-sup strong { color: var(--text); }
+    .qr-card { display: inline-block; background: #fff; border-radius: 16px; padding: 14px 14px 10px; }
+    .qr-img { display: block; width: 220px; height: 220px; max-width: 100%; }
+    .qr-label { color: #071A33; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 20px; margin-top: 6px; }
+
+    /* Tabs and late-risk view */
+    .tabs { display: flex; gap: 6px; margin-top: 12px; }
+    .tab {
+      flex: 1; min-height: 42px; background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line); color: var(--muted);
+      border-radius: 12px; font-weight: 600; font-size: 14px; cursor: pointer;
+    }
+    .tab.active { background: var(--orange); border-color: var(--orange); color: var(--bg); }
+
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+    .panel-title { margin: 0 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; }
+    .panel-sub { margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+    .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .result { background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-top: 6px; }
+    .res-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .res-pct { font-family: 'Space Grotesk', sans-serif; font-size: 54px; font-weight: 700; line-height: 1; }
+    .meter { height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden; margin: 12px 0; }
+    .meter-fill { height: 100%; border-radius: 999px; }
+    .res-why { margin: 0; font-size: 14px; line-height: 1.5; }
+    .res-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+    .rules { display: grid; grid-template-columns: 1.4fr 1fr 1fr; font-size: 14px; }
+    .rules > div { padding: 9px 6px; border-bottom: 1px solid var(--line); }
+    .rules .h { color: var(--muted); font-size: 12px; font-weight: 600; }
+    .rules .v { font-family: 'Space Grotesk', sans-serif; font-weight: 700; text-align: right; }
+    .rules .dim { color: var(--muted); font-weight: 500; font-family: 'Inter', sans-serif; margin-right: 6px; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 6px 0 8px; }
+
+    /* Dashboard */
+    .container.wide { max-width: 1100px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; align-items: end; }
+    @media (min-width: 900px) { .filter-grid { grid-template-columns: repeat(6, 1fr); } }
+    .filter-grid .form-group { margin-bottom: 0; }
+    .kpi-grid.wide4 { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 900px) { .kpi-grid.wide4 { grid-template-columns: repeat(4, 1fr); } }
+    .kpi-card.static { cursor: default; }
+    .kpi-card.static:active { transform: none; }
+    .kpi-sub { font-size: 12px; color: var(--muted); display: block; margin-top: 2px; }
+    .sec { margin: 22px 0 10px; font-size: 20px; }
+    .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+    .insight { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--alert); border-radius: var(--radius); padding: 12px 14px; }
+    .insight.warn { border-left-color: var(--gold); }
+    .insight.info { border-left-color: var(--info); }
+    .insight strong { display: block; font-size: 15px; margin-bottom: 3px; }
+    .insight p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .chart-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
+    .chart-grid .panel { margin-bottom: 0; }
+    .chart-title { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+    .chart-sub { margin: 0 0 8px; font-size: 12px; color: var(--muted); }
+    .chart-box { position: relative; height: 300px; }
+    .data-note { font-size: 12px; color: var(--muted); margin: 18px 0 0; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand">
+        <div class="brand-icon">DC</div>
+        <div class="brand-title">
+          <h1>DATACO <b>SMART</b></h1>
+          <span>Supply chain · order tracking</span>
+        </div>
+      </div>
+      <button class="refresh-btn" onclick="refreshCurrent()">🔄 Refresh</button>
+    </div>
+
+    <div class="search-wrap" id="searchWrap">
+      <input id="searchInput" class="search-input" type="text" placeholder="Search order, customer, country..." onkeydown="if(event.key==='Enter') doSearch()" />
+      <button class="search-btn" onclick="doSearch()">Search</button>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab active" id="tabOrders" role="tab" onclick="showTab('orders')">Orders</button>
+      <button class="tab" id="tabRisk" role="tab" onclick="showTab('risk')">Late risk</button>
+      <button class="tab" id="tabDash" role="tab" onclick="showTab('dash')">Dashboard</button>
+      <button class="tab" id="tabInfo" role="tab" onclick="showTab('info')">Info</button>
+    </nav>
+  </header>
+
+  <main class="container" id="viewOrders">
+    <section class="kpi-grid">
+      <div class="kpi-card" onclick="setFilter('ALL')">
+        <span class="kpi-label">Total orders</span>
+        <span class="kpi-value" id="kpiTotal">-</span>
+      </div>
+      <div class="kpi-card danger" onclick="setFilter(STATE.late)">
+        <span class="kpi-label">Late, action needed</span>
+        <span class="kpi-value" style="color:var(--alert)" id="kpiDelayed">-</span>
+      </div>
+      <div class="kpi-card warning" onclick="setFilter(STATE.progress)">
+        <span class="kpi-label">In progress</span>
+        <span class="kpi-value" style="color:var(--gold)" id="kpiProgress">-</span>
+      </div>
+      <div class="kpi-card success" onclick="setFilter(STATE.delivered)">
+        <span class="kpi-label">Delivered</span>
+        <span class="kpi-value" style="color:var(--ok)" id="kpiDelivered">-</span>
+      </div>
+    </section>
+
+    <div class="chips" id="filterChips"></div>
+
+    <div class="list-meta">
+      <span id="metaCount">Loading data...</span>
+      <span id="metaPage">Page 1</span>
+    </div>
+
+    <div id="ordersList"></div>
+
+    <div class="pagination" id="paginationBar" style="display:none;">
+      <button class="page-btn" id="prevBtn" onclick="changePage(-1)">Previous</button>
+      <span id="pageIndicator" style="font-size:13px; font-weight:600;"></span>
+      <button class="page-btn" id="nextBtn" onclick="changePage(1)">Next</button>
+    </div>
+  </main>
+
+  <main class="container" id="viewRisk" hidden>
+    <section class="panel">
+      <h2 class="panel-title">Late-risk calculator</h2>
+      <p class="panel-sub">Pick the shipping mode and the hour the order was placed.</p>
+      <div class="calc-grid">
+        <div class="form-group"><label for="rMode">Shipping mode</label><select id="rMode" class="form-control" onchange="updateCalc()"></select></div>
+        <div class="form-group"><label for="rHour">Order time</label><select id="rHour" class="form-control" onchange="updateCalc()"></select></div>
+      </div>
+      <div class="result" id="calcResult"></div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">How the risk is set</h2>
+      <p class="panel-sub">Share of past orders that arrived late.</p>
+      <div id="rulesTable"></div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="panel-title">Open orders by late risk</h2>
+        <span id="riskMeta" style="font-size:13px;color:var(--muted)"></span>
+      </div>
+      <div class="chips" id="riskChips"></div>
+      <div id="riskList"></div>
+      <div class="pagination" id="riskPag" style="display:none;">
+        <button class="page-btn" id="riskPrev" onclick="changeRiskPage(-1)">Previous</button>
+        <span id="riskIndicator" style="font-size:13px; font-weight:600;"></span>
+        <button class="page-btn" id="riskNext" onclick="changeRiskPage(1)">Next</button>
+      </div>
+    </section>
+  </main>
+
+  <main class="container wide" id="viewDash" hidden>
+    <section class="panel">
+      <div class="filter-grid">
+        <div class="form-group"><label for="fFrom">From</label><select id="fFrom" class="form-control" onchange="onFilter()"></select></div>
+        <div class="form-group"><label for="fTo">To</label><select id="fTo" class="form-control" onchange="onFilter()"></select></div>
+        <div class="form-group"><label for="fMarket">Market</label><select id="fMarket" class="form-control" onchange="onFilter()"></select></div>
+        <div class="form-group"><label for="fCountry">Country</label><select id="fCountry" class="form-control" onchange="onFilter()"></select></div>
+        <div class="form-group"><label for="fMode">Shipping mode</label><select id="fMode" class="form-control" onchange="onFilter()"></select></div>
+        <div class="form-group"><button class="page-btn" style="width:100%" onclick="resetFilters()">Reset filters</button></div>
+      </div>
+      <p class="panel-sub" id="dNote" style="margin:10px 0 0"></p>
+    </section>
+
+    <div id="dMsg" class="loader">Loading dashboard data...</div>
+    <div id="dBody" hidden>
+      <section class="kpi-grid wide4" id="dKpis"></section>
+
+      <h2 class="panel-title sec">What is going wrong</h2>
+      <div class="insights" id="dInsights"></div>
+
+      <h2 class="panel-title sec">Delivery performance</h2>
+      <div class="chart-grid">
+        <div class="panel"><h3 class="chart-title">On-time rate by shipping mode</h3><p class="chart-sub">Share of valid orders delivered on time</p><div class="chart-box"><canvas id="chMode"></canvas></div></div>
+        <div class="panel"><h3 class="chart-title">Promised vs actual days</h3><p class="chart-sub">Average days by shipping mode</p><div class="chart-box"><canvas id="chDays"></canvas></div></div>
+        <div class="panel"><h3 class="chart-title">Delivery status</h3><p class="chart-sub">All orders in the selection</p><div class="chart-box"><canvas id="chStatus"></canvas></div></div>
+        <div class="panel"><h3 class="chart-title">Orders and late rate by month</h3><p class="chart-sub">Bars: orders. Line: late rate</p><div class="chart-box"><canvas id="chMonth"></canvas></div></div>
+        <div class="panel"><h3 class="chart-title">Late rate by market</h3><p class="chart-sub">Share of valid orders delivered late</p><div class="chart-box"><canvas id="chMarket"></canvas></div></div>
+        <div class="panel"><h3 class="chart-title">Where late orders pile up</h3><p class="chart-sub">Top 10 countries by number of late orders</p><div class="chart-box"><canvas id="chCountry"></canvas></div></div>
+      </div>
+
+      <h2 class="panel-title sec">Sales and profit</h2>
+      <div class="chart-grid">
+        <div class="panel"><h3 class="chart-title">Sales and profit by department</h3><p class="chart-sub">In US dollars</p><div class="chart-box"><canvas id="chDept"></canvas></div></div>
+        <div class="panel"><h3 class="chart-title">Categories with the lowest profit</h3><p class="chart-sub">Bottom 8, in US dollars</p><div class="chart-box"><canvas id="chCat"></canvas></div></div>
+      </div>
+
+      <h2 class="panel-title sec">Website</h2>
+      <div class="chart-grid">
+        <div class="panel"><h3 class="chart-title">Page views and add to cart</h3><p class="chart-sub" id="webSub"></p><div class="chart-box"><canvas id="chWeb"></canvas></div></div>
+      </div>
+
+      <p class="data-note">Built from the cleaned DataCo files: orders from Jan 2015 to Jan 2018, website visits from Sep 2017 to Jan 2018 (not affected by the filters). On-time and late rates use valid orders, which excludes canceled and fraud orders. Sales and profit are exact to the cent.</p>
+    </div>
+  </main>
+
+  <main class="container" id="viewInfo" hidden>
+    <section class="panel info-panel">
+      <div class="info-logos">
+        <span class="logo-badge"><img src="assets/itc.jpg" alt="ITC Colleague"></span>
+        <span class="logo-badge"><img src="assets/rowad.jpg" alt="Rowad Misr Digital"></span>
+      </div>
+      <h2 class="panel-title info-title">DataCo Smart Supply Chain</h2>
+      <p class="panel-sub">Graduation project, Team 1. DEPI Data Analyst Track.</p>
+      <div class="team-list">
+        <div class="team-row"><strong>Mohamed Alaa Eldin Tawfik</strong><span>Python data cleaning</span></div>
+        <div class="team-row"><strong>Abdullah Mahmoud Soliman</strong><span>SQL database design</span></div>
+        <div class="team-row"><strong>Ibrahim Mohamed Kamel</strong><span>Advanced SQL and OTIF analysis</span></div>
+        <div class="team-row"><strong>Amira Fawzy Yacoub</strong><span>DAX and data model</span></div>
+        <div class="team-row"><strong>Fatma Mohamad Ahmad</strong><span>Power BI dashboard</span></div>
+        <div class="team-row"><strong>Hossam Mahmoud Mohamed</strong><span>Team leader. Machine learning and web app</span></div>
+      </div>
+      <p class="info-sup">Supervisor: <strong>Dr. Eman Ghanem</strong><br>Group: ITC_ONL5_DAT3_G1</p>
+      <div class="qr-card">
+        <img class="qr-img" src="assets/qr-team1.png" alt="QR code that opens the project site" width="220" height="220">
+        <div class="qr-label">Team 1</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-foot">
+    <div class="logo-row">
+      <span class="logo-badge"><img src="assets/itc.jpg" alt="ITC Colleague"></span>
+      <span class="logo-badge"><img src="assets/rowad.jpg" alt="Rowad Misr Digital"></span>
+    </div>
+    <p>Smarter logistics. Stronger decisions.</p>
+  </footer>
+
+  <!-- Action modal -->
+  <div class="modal-backdrop" id="orderModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modalTitle">Order</h2>
+        <button class="close-btn" onclick="closeModal()" aria-label="Close">×</button>
+      </div>
+
+      <div class="info-box" id="modalInfo"></div>
+
+      <div class="form-group">
+        <label for="fState">Follow-up status</label>
+        <select id="fState" class="form-control"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="fAction">Action taken</label>
+        <select id="fAction" class="form-control"></select>
+      </div>
+
+      <div class="form-group">
+        <label for="fAssigned">Follow-up owner</label>
+        <input id="fAssigned" class="form-control" type="text" placeholder="Employee or department in charge" />
+      </div>
+
+      <div class="form-group">
+        <label for="fNotes">Action notes</label>
+        <textarea id="fNotes" class="form-control" rows="3" placeholder="Write the reason for the delay or the result of the follow-up"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-save" id="saveBtn" onclick="saveOrderAction()">💾 Save update</button>
+        <button class="btn-quick-deliver" onclick="quickDeliver()">✅ Delivered</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="assets/chart.umd.js"></script>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwi_llThlh2y8TNQ__e9Gsy9taJVf0eu-v0isHEGlybIng5dfksSnMJ2fJnJ2HMSGL-fg/exec";
+
+    /* The values below are what the Google Sheet and the Apps Script store and filter by.
+       They stay in Arabic so the data and the API keep working. Only the labels are English. */
+    const STATE = {
+      late:      "متأخر - يحتاج إجراء",
+      progress:  "قيد المتابعة",
+      delivered: "تم التسليم",
+      cancelled: "ملغي / مرفوض"
+    };
+    const STATE_LABEL = {
+      [STATE.late]:      "Late, action needed",
+      [STATE.progress]:  "In progress",
+      [STATE.delivered]: "Delivered",
+      [STATE.cancelled]: "Cancelled / rejected"
+    };
+    const CHIPS = [
+      ["ALL", "All"],
+      [STATE.late, "⚠️ Late, action needed"],
+      [STATE.progress, "⏳ In progress"],
+      [STATE.delivered, "✅ Delivered"],
+      [STATE.cancelled, "❌ Cancelled / rejected"]
+    ];
+    const ACTIONS = [
+      ["تواصل مع شركة الشحن", "Contact the carrier"],
+      ["إعادة جدولة التوصيل", "Reschedule the delivery"],
+      ["الاتصال بالعميل وتأكيد الموعد", "Call the customer to confirm the date"],
+      ["تصعيد لإدارة العمليات", "Escalate to operations management"],
+      ["تأكيد استلام العميل", "Confirm the customer received it"],
+      ["إلغاء الطلب / مرتجع", "Cancel the order / return"]
+    ];
+    const ACTION_LABEL = Object.fromEntries(ACTIONS);
+
+    const stateLabel  = v => STATE_LABEL[v]  || v;
+    const actionLabel = v => ACTION_LABEL[v] || v;
+    const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+    let currentState = "ALL";
+    let currentSearch = "";
+    let currentPage = 1;
+    let totalPages = 1;
+    let loadedItems = [];
+    let selectedOrder = null;
+
+    // Build chips and the select lists from the constants above
+    document.getElementById("filterChips").innerHTML = CHIPS.map(([value, label]) =>
+      `<button class="chip${value === "ALL" ? " active" : ""}" data-state="${value}" onclick="setFilter(this.dataset.state)">${label}</button>`
+    ).join("");
+    document.getElementById("fState").innerHTML = Object.values(STATE).map(v =>
+      `<option value="${v}">${STATE_LABEL[v]}</option>`).join("");
+    document.getElementById("fAction").innerHTML = '<option value="">Choose an action</option>' +
+      ACTIONS.map(([v, label]) => `<option value="${v}">${label}</option>`).join("");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => { t.style.display = "none"; }, 3000);
+    }
+
+    function getBadgeClass(state) {
+      if (!state) return "badge-muted";
+      if (state.includes("متأخر")) return "badge-danger";
+      if (state.includes("تم التسليم")) return "badge-success";
+      if (state.includes("ملغي")) return "badge-muted";
+      return "badge-warning";
+    }
+
+    function setFilter(state) {
+      currentState = state;
+      currentPage = 1;
+      document.querySelectorAll(".chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.state === state);
+      });
+      loadOrders();
+    }
+
+    function doSearch() {
+      currentSearch = document.getElementById("searchInput").value.trim();
+      currentPage = 1;
+      loadOrders();
+    }
+
+    function changePage(delta) {
+      const next = currentPage + delta;
+      if (next >= 1 && next <= totalPages) {
+        currentPage = next;
+        loadOrders();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    async function loadOrders(isManualRefresh = false) {
+      const listEl = document.getElementById("ordersList");
+      listEl.innerHTML = '<div class="loader">⏳ Loading orders from Google Sheets...</div>';
+
+      try {
+        const url = `${API_URL}?state=${encodeURIComponent(currentState)}&search=${encodeURIComponent(currentSearch)}&page=${currentPage}&pageSize=25`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (!data.ok) {
+          listEl.innerHTML = `<div class="loader" style="color:var(--alert)">Error: ${esc(data.error || "Could not load the data")}</div>`;
+          return;
+        }
+
+        if (data.kpis) {
+          document.getElementById("kpiTotal").textContent = Number(data.kpis.totalOrders || 0).toLocaleString();
+          document.getElementById("kpiDelayed").textContent = Number(data.kpis.delayedAction || 0).toLocaleString();
+          document.getElementById("kpiProgress").textContent = Number(data.kpis.inProgress || 0).toLocaleString();
+          document.getElementById("kpiDelivered").textContent = Number(data.kpis.delivered || 0).toLocaleString();
+        }
+
+        loadedItems = data.items || [];
+        totalPages = data.totalPages || 1;
+        currentPage = data.page || 1;
+
+        document.getElementById("metaCount").textContent = `Results: ${Number(data.totalFiltered || 0).toLocaleString()} orders`;
+        document.getElementById("metaPage").textContent = `Page ${currentPage} of ${totalPages}`;
+
+        if (loadedItems.length === 0) {
+          listEl.innerHTML = '<div class="loader">No orders match the current search or filter.</div>';
+          document.getElementById("paginationBar").style.display = "none";
+          return;
+        }
+
+        listEl.innerHTML = loadedItems.map((item, idx) => {
+          const badge = getBadgeClass(item.followup_state);
+          return `
+          <div class="order-card ${badge.replace("badge", "edge")}" onclick="openModal(${idx})">
+            <div class="order-top">
+              <span class="order-id">#${esc(item.order_id)}</span>
+              <span class="badge ${badge}">${esc(stateLabel(item.followup_state || STATE.progress))}</span>
+            </div>
+            <div class="order-product">${esc(item.product_name || "Unspecified product")}</div>
+            <div class="order-details-row">
+              <span>👤 ${esc(item.customer_name || "-")}</span>
+              <span>🌍 ${esc(item.order_country || "-")} (${esc(item.order_city || "-")})</span>
+              <span>🚚 ${esc(item.shipping_mode || "-")}</span>
+              <span>💰 $${Number(item.total_sales || 0).toFixed(2)}</span>
+              ${riskSpan(item)}
+            </div>
+            <div class="order-footer">
+              <span class="action-preview">
+                ${item.action_taken ? "📌 " + esc(actionLabel(item.action_taken)) : "📅 " + esc(item.order_date || "")}
+              </span>
+              <span class="edit-link">Log an action</span>
+            </div>
+          </div>`;
+        }).join("");
+
+        document.getElementById("paginationBar").style.display = "flex";
+        document.getElementById("prevBtn").disabled = currentPage <= 1;
+        document.getElementById("nextBtn").disabled = currentPage >= totalPages;
+        document.getElementById("pageIndicator").textContent = `${currentPage} / ${totalPages}`;
+
+        if (isManualRefresh) showToast("Data refreshed");
+      } catch (err) {
+        listEl.innerHTML = `<div class="loader" style="color:var(--alert)">Could not reach the server: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function openModal(idx) { openItem(loadedItems[idx]); }
+
+    function openItem(item) {
+      selectedOrder = item;
+      if (!selectedOrder) return;
+
+      document.getElementById("modalTitle").textContent = `Order #${selectedOrder.order_id}`;
+      document.getElementById("modalInfo").innerHTML = `
+        <div class="info-item"><span>Customer</span><strong>${esc(selectedOrder.customer_name)}</strong></div>
+        <div class="info-item"><span>Destination</span><strong>${esc(selectedOrder.order_country)} - ${esc(selectedOrder.order_city)}</strong></div>
+        <div class="info-item"><span>Order date</span><strong>${esc(selectedOrder.order_date)}</strong></div>
+        <div class="info-item"><span>Shipping date</span><strong>${esc(selectedOrder.shipping_date)}</strong></div>
+        <div class="info-item"><span>Delivery status</span><strong>${esc(selectedOrder.delivery_status)} (${esc(selectedOrder.shipping_delay_days)} ${Math.abs(Number(selectedOrder.shipping_delay_days)) === 1 ? "day" : "days"})</strong></div>
+        <div class="info-item"><span>Total sales</span><strong>$${Number(selectedOrder.total_sales || 0).toFixed(2)}</strong></div>
+        ${riskInfoItem(selectedOrder)}
+      `;
+
+      document.getElementById("fState").value = selectedOrder.followup_state || STATE.progress;
+      document.getElementById("fAction").value = selectedOrder.action_taken || "";
+      document.getElementById("fAssigned").value = selectedOrder.assigned_to || "";
+      document.getElementById("fNotes").value = selectedOrder.action_notes || "";
+
+      document.getElementById("orderModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("orderModal").classList.remove("open");
+    }
+
+    function quickDeliver() {
+      document.getElementById("fState").value = STATE.delivered;
+      if (!document.getElementById("fAction").value) {
+        document.getElementById("fAction").value = "تأكيد استلام العميل";
+      }
+      saveOrderAction();
+    }
+
+    async function saveOrderAction() {
+      if (!selectedOrder) return;
+      const saveBtn = document.getElementById("saveBtn");
+      saveBtn.disabled = true;
+      saveBtn.textContent = "⏳ Saving...";
+
+      const payload = {
+        order_id: selectedOrder.order_id,
+        followup_state: document.getElementById("fState").value,
+        action_taken: document.getElementById("fAction").value,
+        assigned_to: document.getElementById("fAssigned").value.trim(),
+        action_notes: document.getElementById("fNotes").value.trim()
+      };
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          showToast("✅ Action saved and the sheet is updated");
+          closeModal();
+          loadOrders();
+          if (!document.getElementById("viewRisk").hidden) loadRisk();
+        } else {
+          showToast("❌ Error: " + (data.error || "The update failed"));
+        }
+      } catch (err) {
+        showToast("❌ Could not save: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "💾 Save update";
+      }
+    }
+
+    /* ---------- Late risk ----------
+       Probabilities come from the prediction notebook (late_risk_rules.json).
+       If the sheet returns late_probability for an order, that value is used instead. */
+    const MODES = ["First Class", "Second Class", "Standard Class", "Same Day"];
+    const RULES = {
+      "First Class":    { all: 1.0 },
+      "Second Class":   { all: 0.80 },
+      "Standard Class": { all: 0.40 },
+      "Same Day":       { before: 0.0, after: 1.0 }
+    };
+    const CUTOFF_HOUR = 12;
+    const LEVELS = {
+      low:     { label: "Low risk",         color: "var(--ok)",    badge: "badge-success", edge: "edge-success" },
+      medium:  { label: "Medium risk",      color: "var(--gold)",  badge: "badge-warning", edge: "edge-warning" },
+      high:    { label: "High risk",        color: "var(--alert)", badge: "badge-danger",  edge: "edge-danger" },
+      unknown: { label: "Check order time", color: "var(--muted)", badge: "badge-muted",   edge: "" }
+    };
+    const levelOf = p => (p === null || p === undefined) ? "unknown" : p < 0.30 ? "low" : p < 0.65 ? "medium" : "high";
+    const pct = p => Math.round(p * 100) + "%";
+
+    function hourOf(text) {
+      const m = String(text || "").match(/(\d{1,2}):(\d{2})/);
+      return m ? Number(m[1]) : null;
+    }
+    function ruleProb(mode, hour) {
+      const r = RULES[mode];
+      if (!r) return null;
+      if (r.all !== undefined) return r.all;
+      if (hour === null || hour === undefined) return null;
+      return hour >= CUTOFF_HOUR ? r.after : r.before;
+    }
+    function riskFor(item) {
+      const raw = item.late_probability;
+      if (raw !== undefined && raw !== null && raw !== "") {
+        const p = Number(raw);
+        if (!isNaN(p)) return p > 1 ? p / 100 : p;
+      }
+      return ruleProb(item.shipping_mode, hourOf(item.order_date));
+    }
+    const isOpen = item => item.followup_state !== STATE.delivered && item.followup_state !== STATE.cancelled;
+
+    function riskSpan(item) {
+      if (!isOpen(item)) return "";
+      const p = riskFor(item), L = LEVELS[levelOf(p)];
+      return `<span style="color:${L.color}">🎯 ${p === null ? L.label : "Late risk " + pct(p)}</span>`;
+    }
+    function riskInfoItem(item) {
+      const p = riskFor(item), L = LEVELS[levelOf(p)];
+      return `<div class="info-item"><span>Late risk</span><strong style="color:${L.color}">${p === null ? L.label : pct(p) + " · " + L.label}</strong></div>`;
+    }
+
+    function whyText(mode, hour) {
+      if (mode === "First Class") return "Every First Class order in the data arrived late: the promise is 1 day and delivery takes 2.";
+      if (mode === "Second Class") return "About 8 in 10 Second Class orders arrived late.";
+      if (mode === "Standard Class") return "About 4 in 10 Standard Class orders arrived late. Country, product and order time did not change this.";
+      return hour >= CUTOFF_HOUR
+        ? "Same Day orders placed from 12:00 on were always late in the data."
+        : "Same Day orders placed before 12:00 were delivered on time in the data.";
+    }
+
+    function buildCalc() {
+      document.getElementById("rMode").innerHTML = MODES.map(m => `<option>${m}</option>`).join("");
+      document.getElementById("rHour").innerHTML = Array.from({ length: 24 }, (_, h) =>
+        `<option value="${h}"${h === 10 ? " selected" : ""}>${String(h).padStart(2, "0")}:00</option>`).join("");
+
+      const cell = p => `<span style="color:${LEVELS[levelOf(p)].color}">${pct(p)}</span>`;
+      let t = '<div class="rules"><div class="h">Shipping mode</div><div class="h" style="text-align:right">Before 12:00</div><div class="h" style="text-align:right">From 12:00</div>';
+      MODES.forEach(m => {
+        const r = RULES[m];
+        t += `<div>${m}</div>`;
+        t += r.all !== undefined
+          ? `<div class="v" style="grid-column: span 2"><span class="dim">All day</span>${cell(r.all)}</div>`
+          : `<div class="v">${cell(r.before)}</div><div class="v">${cell(r.after)}</div>`;
+      });
+      document.getElementById("rulesTable").innerHTML = t + "</div>";
+      updateCalc();
+    }
+
+    function updateCalc() {
+      const mode = document.getElementById("rMode").value;
+      const hour = Number(document.getElementById("rHour").value);
+      const p = ruleProb(mode, hour), L = LEVELS[levelOf(p)];
+      document.getElementById("calcResult").innerHTML = `
+        <div class="res-top">
+          <span class="res-pct" style="color:${L.color}">${pct(p)}</span>
+          <span class="badge ${L.badge}">${L.label}</span>
+        </div>
+        <div class="meter"><div class="meter-fill" style="width:${Math.round(p * 100)}%; background:${L.color}"></div></div>
+        <p class="res-why">${whyText(mode, hour)}</p>
+        <p class="res-note">Based on orders from 2015 to 2018. A guide, not a guarantee.</p>`;
+    }
+
+    /* Open orders ranked by risk */
+    let riskLoaded = false, riskPage = 1, riskTotalPages = 1, riskItems = [], riskFilter = "ALL";
+    const RISK_CHIPS = [["ALL", "All"], ["high", "High risk"], ["medium", "Medium risk"], ["low", "Low risk"]];
+
+    function renderRiskChips() {
+      document.getElementById("riskChips").innerHTML = RISK_CHIPS.map(([v, label]) =>
+        `<button class="chip${v === riskFilter ? " active" : ""}" onclick="setRiskFilter('${v}')">${label}</button>`).join("");
+    }
+    function setRiskFilter(v) { riskFilter = v; renderRiskChips(); renderRisk(); }
+
+    function showTab(name) {
+      const ids = { orders: "Orders", risk: "Risk", dash: "Dash", info: "Info" };
+      Object.keys(ids).forEach(n => {
+        document.getElementById("view" + ids[n]).hidden = n !== name;
+        document.getElementById("tab" + ids[n]).classList.toggle("active", n === name);
+      });
+      document.getElementById("searchWrap").style.display = name === "orders" ? "flex" : "none";
+      if (name === "risk" && !riskLoaded) { riskLoaded = true; buildCalc(); renderRiskChips(); loadRisk(); }
+      if (name === "dash" && !dashStarted) { dashStarted = true; initDash(); }
+      window.scrollTo({ top: 0 });
+    }
+    function refreshCurrent() {
+      if (!document.getElementById("viewDash").hidden) { if (D) renderDash(); return; }
+      if (document.getElementById("viewRisk").hidden) loadOrders(true); else loadRisk(true);
+    }
+
+    async function loadRisk(isManualRefresh = false) {
+      const listEl = document.getElementById("riskList");
+      listEl.innerHTML = '<div class="loader">⏳ Loading open orders...</div>';
+      try {
+        const url = `${API_URL}?state=${encodeURIComponent(STATE.progress)}&search=&page=${riskPage}&pageSize=25`;
+        const data = await (await fetch(url)).json();
+        if (!data.ok) {
+          listEl.innerHTML = `<div class="loader" style="color:var(--alert)">Error: ${esc(data.error || "Could not load the data")}</div>`;
+          return;
+        }
+        riskItems = data.items || [];
+        riskTotalPages = data.totalPages || 1;
+        riskPage = data.page || 1;
+        document.getElementById("riskMeta").textContent = `${Number(data.totalFiltered || 0).toLocaleString()} open orders · page ${riskPage} of ${riskTotalPages}`;
+        renderRisk();
+        if (isManualRefresh) showToast("Data refreshed");
+      } catch (err) {
+        listEl.innerHTML = `<div class="loader" style="color:var(--alert)">Could not reach the server: ${esc(err.message)}</div>`;
+      }
+    }
+
+    function renderRisk() {
+      const rows = riskItems
+        .map((item, i) => ({ item, i, p: riskFor(item) }))
+        .filter(r => riskFilter === "ALL" || levelOf(r.p) === riskFilter)
+        .sort((a, b) => (b.p ?? -1) - (a.p ?? -1));
+
+      const listEl = document.getElementById("riskList");
+      if (rows.length === 0) {
+        listEl.innerHTML = '<div class="loader">No open orders in this risk level on this page.</div>';
+      } else {
+        listEl.innerHTML = rows.map(({ item, i, p }) => {
+          const L = LEVELS[levelOf(p)];
+          return `
+          <div class="order-card ${L.edge}" onclick="openItem(riskItems[${i}])">
+            <div class="order-top">
+              <span class="order-id">#${esc(item.order_id)}</span>
+              <span class="badge ${L.badge}">${p === null ? L.label : pct(p) + " · " + L.label}</span>
+            </div>
+            <div class="order-product">${esc(item.product_name || "Unspecified product")}</div>
+            <div class="order-details-row">
+              <span>👤 ${esc(item.customer_name || "-")}</span>
+              <span>🌍 ${esc(item.order_country || "-")}</span>
+              <span>🚚 ${esc(item.shipping_mode || "-")}</span>
+              <span>📅 ${esc(item.order_date || "")}</span>
+            </div>
+            <div class="order-footer">
+              <span class="action-preview">${item.action_taken ? "📌 " + esc(actionLabel(item.action_taken)) : "No action logged yet"}</span>
+              <span class="edit-link">Log an action</span>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      document.getElementById("riskPag").style.display = "flex";
+      document.getElementById("riskPrev").disabled = riskPage <= 1;
+      document.getElementById("riskNext").disabled = riskPage >= riskTotalPages;
+      document.getElementById("riskIndicator").textContent = `${riskPage} / ${riskTotalPages}`;
+    }
+
+    function changeRiskPage(delta) {
+      const next = riskPage + delta;
+      if (next >= 1 && next <= riskTotalPages) { riskPage = next; loadRisk(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    }
+
+    /* ---------- Dashboard ---------- */
+    let D = null, dashStarted = false;
+    const charts = {};
+    const F = { from: 0, to: 0, market: -1, country: -1, mode: -1 };
+    const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const C = { orange: "#F28C28", gold: "#DFA04B", ok: "#20B58A", okSoft: "#3FD0A6", alert: "#E65353", info: "#55A6DC", muted: "#AAB8CC", line: "#34445D" };
+    const fmt = n => Math.round(n).toLocaleString("en-US");
+    const money = n => (n < 0 ? "-" : "") + "$" + (Math.abs(n) >= 1e6 ? (Math.abs(n) / 1e6).toFixed(2) + "M" : Math.abs(n) >= 1e3 ? (Math.abs(n) / 1e3).toFixed(0) + "K" : Math.round(Math.abs(n)));
+    const pc = (a, b) => b ? (100 * a / b) : 0;
+    const p1 = v => v.toFixed(1) + "%";
+    const monthLabel = (i, short) => { const [y, m] = D.months[i].split("-"); return MON[m - 1] + " " + (short ? y.slice(2) : y); };
+    const rateColor = v => v >= 80 ? C.ok : v >= 50 ? C.gold : C.alert;
+
+    const valueLabels = {
+      id: "valueLabels",
+      afterDatasetsDraw(chart, args, opts) {
+        if (!opts || !opts.format) return;
+        const ctx = chart.ctx, horizontal = chart.options.indexAxis === "y";
+        ctx.save(); ctx.fillStyle = "#FFFFFF"; ctx.font = "600 12px Inter, sans-serif";
+        chart.data.datasets.forEach((ds, di) => {
+          if (opts.only !== undefined && di !== opts.only) return;
+          chart.getDatasetMeta(di).data.forEach((el, i) => {
+            const v = ds.data[i]; if (v === null || v === undefined) return;
+            const t = opts.format(v, i);
+            if (horizontal) { ctx.textAlign = "left"; ctx.fillText(t, Math.max(el.x, el.base) + 6, el.y + 4); }
+            else { ctx.textAlign = "center"; ctx.fillText(t, el.x, el.y - 6); }
+          });
+        });
+        ctx.restore();
+      }
+    };
+
+    function mk(id, cfg) {
+      if (charts[id]) charts[id].destroy();
+      cfg.plugins = (cfg.plugins || []).concat([valueLabels]);
+      charts[id] = new Chart(document.getElementById(id), cfg);
+    }
+    const baseOpts = (extra = {}) => Object.assign({ responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18, right: 34 } } }, extra);
+    const scaleXY = (xfmt, yfmt, ymax) => ({
+      x: { grid: { color: "rgba(52,68,93,0.5)" }, ticks: xfmt ? { callback: xfmt } : {} },
+      y: { grid: { color: "rgba(52,68,93,0.5)" }, ticks: yfmt ? { callback: yfmt } : {}, max: ymax }
+    });
+
+    // The data is a script file (not fetch) so the page also works when opened straight from disk
+    function loadDashData() {
+      return new Promise((resolve, reject) => {
+        if (window.DASH_DATA) return resolve(window.DASH_DATA);
+        const s = document.createElement("script");
+        s.src = "assets/dashboard-data.js";
+        s.onload = () => resolve(window.DASH_DATA);
+        s.onerror = () => reject(new Error("assets/dashboard-data.js was not found"));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function initDash() {
+      try {
+        D = await loadDashData();
+      } catch (err) {
+        document.getElementById("dMsg").textContent = "Could not load the dashboard data: " + err.message;
+        return;
+      }
+      Chart.defaults.color = C.muted;
+      Chart.defaults.font.family = "Inter, sans-serif";
+      Chart.defaults.borderColor = C.line;
+      const months = D.months.map((_, i) => `<option value="${i}">${monthLabel(i)}</option>`).join("");
+      document.getElementById("fFrom").innerHTML = months;
+      document.getElementById("fTo").innerHTML = months;
+      document.getElementById("fMarket").innerHTML = '<option value="-1">All markets</option>' + D.markets.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+      document.getElementById("fMode").innerHTML = '<option value="-1">All modes</option>' + D.modes.map((m, i) => `<option value="${i}">${m}</option>`).join("");
+      resetFilters(true);
+      document.getElementById("dMsg").hidden = true;
+      document.getElementById("dBody").hidden = false;
+      renderDash();
+    }
+
+    function fillCountries() {
+      const opts = ['<option value="-1">All countries</option>'];
+      D.countries.forEach((c, i) => { if (F.market < 0 || D.countryMarket[i] === F.market) opts.push(`<option value="${i}">${esc(c)}</option>`); });
+      document.getElementById("fCountry").innerHTML = opts.join("");
+      document.getElementById("fCountry").value = String(F.country);
+    }
+
+    function resetFilters(silent) {
+      F.from = 0; F.to = D.months.length - 1; F.market = -1; F.country = -1; F.mode = -1;
+      document.getElementById("fFrom").value = F.from;
+      document.getElementById("fTo").value = F.to;
+      document.getElementById("fMarket").value = -1;
+      document.getElementById("fMode").value = -1;
+      fillCountries();
+      if (!silent) renderDash();
+    }
+
+    function onFilter() {
+      const prevMarket = F.market;
+      F.from = Number(document.getElementById("fFrom").value);
+      F.to = Number(document.getElementById("fTo").value);
+      F.market = Number(document.getElementById("fMarket").value);
+      F.country = Number(document.getElementById("fCountry").value);
+      F.mode = Number(document.getElementById("fMode").value);
+      if (F.from > F.to) { F.to = F.from; document.getElementById("fTo").value = F.to; }
+      if (F.market !== prevMarket) { F.country = -1; fillCountries(); }
+      renderDash();
+    }
+
+    function aggregate() {
+      const o = D.orders, n = o.m.length, mask = new Uint8Array(n);
+      const A = { orders: 0, valid: 0, ontime: 0, late: 0, canc: 0, delay: 0, sales: 0, net: 0, profit: 0, status: [0, 0, 0, 0],
+        mode: D.modes.map(() => ({ orders: 0, valid: 0, ontime: 0, late: 0, sa: 0, sr: 0 })),
+        month: D.months.map(() => ({ orders: 0, valid: 0, late: 0 })),
+        market: D.markets.map(() => ({ valid: 0, late: 0 })),
+        country: D.countries.map(() => ({ orders: 0, valid: 0, late: 0 })) };
+      for (let i = 0; i < n; i++) {
+        if (o.m[i] < F.from || o.m[i] > F.to) continue;
+        if (F.mode >= 0 && o.d[i] !== F.mode) continue;
+        if (F.country >= 0 && o.c[i] !== F.country) continue;
+        const mk_ = D.countryMarket[o.c[i]];
+        if (F.market >= 0 && mk_ !== F.market) continue;
+        mask[i] = 1;
+        const t = o.t[i], md = A.mode[o.d[i]], mo = A.month[o.m[i]], co = A.country[o.c[i]];
+        A.orders++; A.status[t]++; md.orders++; mo.orders++; co.orders++;
+        A.sales += o.s[i]; A.net += o.n[i]; A.profit += o.p[i];
+        if (t === 3) { A.canc++; continue; }
+        A.valid++; md.valid++; mo.valid++; co.valid++; A.market[mk_].valid++;
+        md.sa += o.a[i]; md.sr += o.r[i]; A.delay += Math.max(0, o.r[i] - o.a[i]);
+        if (t === 2) { A.late++; md.late++; mo.late++; co.late++; A.market[mk_].late++; } else { A.ontime++; md.ontime++; }
+      }
+      const it = D.items, cat = D.categories.map(() => ({ s: 0, p: 0 })), dep = D.departments.map(() => ({ s: 0, p: 0 }));
+      let lines = 0, lossLines = 0, lossSum = 0;
+      for (let j = 0; j < it.o.length; j++) {
+        if (!mask[it.o[j]]) continue;
+        lines++;
+        const k = it.k[j]; cat[k].s += it.s[j]; cat[k].p += it.p[j];
+        const d = D.categoryDept[k]; dep[d].s += it.s[j]; dep[d].p += it.p[j];
+        if (it.p[j] < 0) { lossLines++; lossSum += it.p[j]; }
+      }
+      return { A, cat, dep, lines, lossLines, lossSum };
+    }
+
+    function kpiCard(label, value, sub, color) {
+      return `<div class="kpi-card static" style="border-left-color:${color}"><span class="kpi-label">${label}</span><span class="kpi-value" style="color:${color === C.info ? "#FFFFFF" : color}">${value}</span><span class="kpi-sub">${sub}</span></div>`;
+    }
+
+    function insightsFor(R) {
+      const { A } = R, out = [];
+      const late = pc(A.late, A.valid), ot = pc(A.ontime, A.valid);
+      out.push({ tone: late > 30 ? "" : "warn", t: `${p1(late)} of orders arrive late`, d: `${fmt(A.late)} of ${fmt(A.valid)} valid orders. Only ${p1(ot)} arrive on time.` });
+      const modes = A.mode.map((m, i) => ({ i, ...m })).filter(m => m.valid >= 30);
+      if (modes.length) {
+        const worst = modes.slice().sort((x, y) => pc(x.ontime, x.valid) - pc(y.ontime, y.valid))[0];
+        const w = pc(worst.ontime, worst.valid);
+        out.push({ tone: "", t: `${D.modes[worst.i]}: ${p1(w)} on time`, d: `The promise is ${(worst.sa / worst.valid).toFixed(1)} days on average and delivery takes ${(worst.sr / worst.valid).toFixed(1)}.` + (w === 0 ? " Not one order arrived on time." : "") });
+        const most = modes.slice().sort((x, y) => y.late - x.late)[0];
+        out.push({ tone: "warn", t: `${D.modes[most.i]} holds the most late orders`, d: `${fmt(most.late)} late orders, ${p1(pc(most.late, A.late))} of all late orders in this selection.` });
+      }
+      const mk_ = A.market.map((m, i) => ({ i, ...m })).filter(m => m.valid >= 100);
+      if (mk_.length > 1) {
+        const r = mk_.map(m => pc(m.late, m.valid)), lo = Math.min(...r), hi = Math.max(...r);
+        out.push(hi - lo < 5
+          ? { tone: "info", t: "It is not a regional problem", d: `The late rate only moves from ${p1(lo)} to ${p1(hi)} across markets. The cause sits in the shipping process itself.` }
+          : { tone: "warn", t: `${D.markets[mk_[r.indexOf(hi)].i]} is the worst market`, d: `${p1(hi)} late against ${p1(lo)} in the best market.` });
+      }
+      const ms = A.month.map((m, i) => ({ i, ...m })).filter(m => m.valid >= 200);
+      if (ms.length > 1) {
+        const wm = ms.slice().sort((x, y) => pc(y.late, y.valid) - pc(x.late, x.valid))[0];
+        out.push({ tone: "warn", t: `Worst month: ${monthLabel(wm.i)}`, d: `${p1(pc(wm.late, wm.valid))} of its orders were late.` });
+      }
+      if (R.lines) out.push({ tone: R.lossLines / R.lines > 0.1 ? "" : "warn", t: `${p1(pc(R.lossLines, R.lines))} of order lines lose money`, d: `${fmt(R.lossLines)} lines, ${money(R.lossSum)} in total.` });
+      if (A.orders) out.push({ tone: "info", t: `${p1(pc(A.canc, A.orders))} of orders are canceled or flagged`, d: `${fmt(A.canc)} orders never shipped. They are left out of the on-time and late rates.` });
+      return out;
+    }
+
+    function renderDash() {
+      const R = aggregate(), A = R.A;
+      document.getElementById("dNote").textContent = `${fmt(A.orders)} of ${fmt(D.orders.m.length)} orders in this selection`;
+      if (!A.orders) {
+        document.getElementById("dKpis").innerHTML = "";
+        document.getElementById("dInsights").innerHTML = '<div class="loader" style="grid-column:1/-1">No orders match these filters.</div>';
+        Object.keys(charts).forEach(k => { charts[k].destroy(); delete charts[k]; });
+        return;
+      }
+      const late = pc(A.late, A.valid), ot = pc(A.ontime, A.valid);
+      document.getElementById("dKpis").innerHTML =
+        kpiCard("Orders", fmt(A.orders), `${fmt(A.valid)} valid`, C.info) +
+        kpiCard("On-time rate", p1(ot), "Valid orders", rateColor(ot)) +
+        kpiCard("Late rate", p1(late), `${fmt(A.late)} late orders`, late > 30 ? C.alert : late > 15 ? C.gold : C.ok) +
+        kpiCard("Canceled or flagged", p1(pc(A.canc, A.orders)), `${fmt(A.canc)} orders`, C.gold) +
+        kpiCard("Average delay", (A.valid ? A.delay / A.valid : 0).toFixed(2) + " days", "Early orders count as 0", C.orange) +
+        kpiCard("Sales", money(A.sales), `Net ${money(A.net)}`, C.info) +
+        kpiCard("Profit", money(A.profit), `Margin ${p1(pc(A.profit, A.net))}`, A.profit >= 0 ? C.ok : C.alert) +
+        kpiCard("Loss-making lines", p1(pc(R.lossLines, R.lines)), money(R.lossSum) + " lost", C.alert);
+
+      document.getElementById("dInsights").innerHTML = insightsFor(R).map(x =>
+        `<div class="insight ${x.tone}"><strong>${esc(x.t)}</strong><p>${esc(x.d)}</p></div>`).join("");
+
+      const modes = A.mode.map((m, i) => ({ i, ...m })).filter(m => m.valid > 0);
+      const mLabels = modes.map(m => D.modes[m.i]);
+      const otv = modes.map(m => +pc(m.ontime, m.valid).toFixed(1));
+      mk("chMode", { type: "bar", data: { labels: mLabels, datasets: [{ data: otv, backgroundColor: otv.map(rateColor), borderRadius: 6 }] },
+        options: baseOpts({ scales: scaleXY(null, v => v + "%", 100), plugins: { legend: { display: false }, valueLabels: { format: v => v.toFixed(1) + "%" },
+          tooltip: { callbacks: { afterLabel: c => fmt(modes[c.dataIndex].valid) + " valid orders" } } } }) });
+      mk("chDays", { type: "bar", data: { labels: mLabels, datasets: [
+          { label: "Promised", data: modes.map(m => +(m.sa / m.valid).toFixed(2)), backgroundColor: C.info, borderRadius: 6 },
+          { label: "Actual", data: modes.map(m => +(m.sr / m.valid).toFixed(2)), backgroundColor: C.orange, borderRadius: 6 }] },
+        options: baseOpts({ scales: scaleXY(null, v => v + " d"), plugins: { valueLabels: { format: v => v.toFixed(1) }, legend: { position: "bottom" } } }) });
+      mk("chStatus", { type: "doughnut", data: { labels: ["Advance shipping", "On time", "Late", "Canceled"], datasets: [{ data: A.status, backgroundColor: [C.okSoft, C.ok, C.alert, C.muted], borderColor: "#102747", borderWidth: 3 }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "bottom" } } } });
+
+      const ms = []; for (let i = F.from; i <= F.to; i++) ms.push(i);
+      mk("chMonth", { data: { labels: ms.map(i => monthLabel(i, true)), datasets: [
+          { type: "bar", label: "Orders", data: ms.map(i => A.month[i].orders), backgroundColor: "rgba(85,166,220,0.55)", borderRadius: 4, yAxisID: "y" },
+          { type: "line", label: "Late rate %", data: ms.map(i => A.month[i].valid ? +pc(A.month[i].late, A.month[i].valid).toFixed(1) : null), borderColor: C.alert, backgroundColor: C.alert, pointRadius: 2, tension: 0.25, yAxisID: "y1" }] },
+        options: baseOpts({ scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } }, y: { grid: { color: "rgba(52,68,93,0.5)" } },
+          y1: { position: "right", min: 0, max: 100, grid: { display: false }, ticks: { callback: v => v + "%" } } }, plugins: { legend: { position: "bottom" } }, layout: { padding: { top: 8, right: 4 } } }) });
+
+      const mkt = A.market.map((m, i) => ({ i, ...m })).filter(m => m.valid > 0).sort((x, y) => pc(y.late, y.valid) - pc(x.late, x.valid));
+      mk("chMarket", { type: "bar", data: { labels: mkt.map(m => D.markets[m.i]), datasets: [{ data: mkt.map(m => +pc(m.late, m.valid).toFixed(1)), backgroundColor: C.alert, borderRadius: 6 }] },
+        options: baseOpts({ indexAxis: "y", scales: { x: { grid: { color: "rgba(52,68,93,0.5)" }, min: 0, max: 100, ticks: { callback: v => v + "%" } }, y: { grid: { display: false } } },
+          plugins: { legend: { display: false }, valueLabels: { format: v => v.toFixed(1) + "%" } } }) });
+
+      const top = A.country.map((c, i) => ({ i, ...c })).filter(c => c.late > 0).sort((x, y) => y.late - x.late).slice(0, 10);
+      mk("chCountry", { type: "bar", data: { labels: top.map(c => D.countries[c.i]), datasets: [{ data: top.map(c => c.late), backgroundColor: C.alert, borderRadius: 6 }] },
+        options: baseOpts({ indexAxis: "y", scales: { x: { grid: { color: "rgba(52,68,93,0.5)" } }, y: { grid: { display: false } } },
+          plugins: { legend: { display: false }, valueLabels: { format: v => fmt(v) },
+            tooltip: { callbacks: { afterLabel: c => p1(pc(top[c.dataIndex].late, top[c.dataIndex].valid)) + " late of " + fmt(top[c.dataIndex].valid) + " valid orders" } } } }) });
+
+      const dep = R.dep.map((d, i) => ({ i, ...d })).filter(d => d.s > 0).sort((x, y) => y.s - x.s);
+      mk("chDept", { type: "bar", data: { labels: dep.map(d => D.departments[d.i]), datasets: [
+          { label: "Sales", data: dep.map(d => d.s), backgroundColor: C.info, borderRadius: 4 },
+          { label: "Profit", data: dep.map(d => d.p), backgroundColor: C.orange, borderRadius: 4 }] },
+        options: baseOpts({ scales: { x: { grid: { display: false }, ticks: { maxRotation: 60, minRotation: 40 } }, y: { grid: { color: "rgba(52,68,93,0.5)" }, ticks: { callback: v => money(v) } } },
+          plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: c => c.dataset.label + ": " + money(c.parsed.y) } } } }) });
+
+      const cat = R.cat.map((c, i) => ({ i, ...c })).filter(c => c.s > 0).sort((x, y) => x.p - y.p).slice(0, 8);
+      mk("chCat", { type: "bar", data: { labels: cat.map(c => D.categories[c.i]), datasets: [{ data: cat.map(c => c.p), backgroundColor: cat.map(c => c.p < 0 ? C.alert : C.orange), borderRadius: 6 }] },
+        options: baseOpts({ indexAxis: "y", scales: { x: { grid: { color: "rgba(52,68,93,0.5)" }, ticks: { callback: v => money(v) } }, y: { grid: { display: false } } },
+          plugins: { legend: { display: false }, valueLabels: { format: v => money(v) } } }) });
+
+      renderWeb();
+    }
+
+    function renderWeb() {
+      const v = D.webDepts.map(() => 0), c = D.webDepts.map(() => 0);
+      D.web.forEach(r => { v[r[1]] += r[2]; c[r[1]] += r[3]; });
+      const idx = v.map((_, i) => i).sort((a, b) => v[b] - v[a]);
+      document.getElementById("webSub").textContent = `Add-to-cart rate: ${p1(pc(c.reduce((a, b) => a + b, 0), v.reduce((a, b) => a + b, 0)))} of page views`;
+      mk("chWeb", { type: "bar", data: { labels: idx.map(i => D.webDepts[i]), datasets: [
+          { label: "Page views", data: idx.map(i => v[i]), backgroundColor: C.info, borderRadius: 4 },
+          { label: "Add to cart", data: idx.map(i => c[i]), backgroundColor: C.orange, borderRadius: 4 }] },
+        options: baseOpts({ scales: { x: { grid: { display: false } }, y: { grid: { color: "rgba(52,68,93,0.5)" }, ticks: { callback: n => fmt(n / 1000) + "K" } } },
+          plugins: { legend: { position: "bottom" }, tooltip: { callbacks: { label: ctx => ctx.dataset.label + ": " + fmt(ctx.parsed.y) } } } }) });
+    }
+
+    // Initial load
+    loadOrders();
+  </script>
+</body>
+</html>
