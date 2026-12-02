@@ -1,0 +1,822 @@
+DataCo Dashboard - DAX Measures (32)
+==================================================
+
+-- [1] Total Sales   (Table: All_Measures)
+SUM ( fact_order_items[sales] )
+
+--------------------------------------------------
+
+-- [2] Net Sales   (Table: All_Measures)
+SUM ( fact_order_items[item_total] )
+
+--------------------------------------------------
+
+-- [3] Total Profit   (Table: All_Measures)
+SUM ( fact_order_items[item_profit] )
+
+--------------------------------------------------
+
+-- [4] Profit Margin %   (Table: All_Measures)
+DIVIDE ( [Total Profit], [Net Sales] )
+
+--------------------------------------------------
+
+-- [5] Discount %   (Table: All_Measures)
+DIVIDE ( SUM ( fact_order_items[discount] ), [Total Sales] )
+
+--------------------------------------------------
+
+-- [6] Orders   (Table: All_Measures)
+DISTINCTCOUNT ( fact_order_items[order_id] )
+
+--------------------------------------------------
+
+-- [7] Customers   (Table: All_Measures)
+DISTINCTCOUNT ( fact_orders[customer_id] )
+
+--------------------------------------------------
+
+-- [8] AOV   (Table: All_Measures)
+DIVIDE ( [Net Sales], [Orders] )
+
+--------------------------------------------------
+
+-- [9] Valid Orders   (Table: All_Measures)
+CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_valid_shipment] = 1 )
+
+--------------------------------------------------
+
+-- [10] Late Orders   (Table: All_Measures)
+CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_valid_shipment] = 1, fact_orders[late_delivery_risk] = 1 )
+
+--------------------------------------------------
+
+-- [11] Late Delivery %   (Table: All_Measures)
+DIVIDE ( [Late Orders], [Valid Orders] )
+
+--------------------------------------------------
+
+-- [12] On-Time %   (Table: All_Measures)
+1 - [Late Delivery %]
+
+--------------------------------------------------
+
+-- [13] Avg Delay Days   (Table: All_Measures)
+
+CALCULATE (
+    AVERAGEX (
+        fact_orders,
+        MAX ( 0, fact_orders[days_for_shipping_real]
+                 - fact_orders[days_for_shipment_scheduled] )
+    ),
+    fact_orders[is_valid_shipment] = 1
+)
+
+--------------------------------------------------
+
+-- [14] Cancelled/Fraud Orders   (Table: All_Measures)
+CALCULATE ( COUNTROWS ( fact_orders ), fact_orders[is_valid_shipment] = 0 )
+
+--------------------------------------------------
+
+-- [15] Sales LY   (Table: All_Measures)
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( Dim_Date[Date] ) )
+
+--------------------------------------------------
+
+-- [16] Sales YoY %   (Table: All_Measures)
+DIVIDE ( [Total Sales] - [Sales LY], [Sales LY] )
+
+--------------------------------------------------
+
+-- [17] Sales YTD   (Table: All_Measures)
+TOTALYTD ( [Total Sales], Dim_Date[Date] )
+
+--------------------------------------------------
+
+-- [18] Page Views   (Table: All_Measures)
+CALCULATE ( COUNTROWS ( web_logs ), web_logs[action] = "view" )
+
+--------------------------------------------------
+
+-- [19] Add to Cart   (Table: All_Measures)
+CALCULATE ( COUNTROWS ( web_logs ), web_logs[action] = "add_to_cart" )
+
+--------------------------------------------------
+
+-- [20] Add-to-Cart Rate   (Table: All_Measures)
+DIVIDE ( [Add to Cart], [Page Views] )
+
+--------------------------------------------------
+
+-- [21] Cities   (Table: All_Measures)
+DISTINCTCOUNT(dim_customer[customer_city])
+
+--------------------------------------------------
+
+-- [22] Products   (Table: All_Measures)
+DISTINCTCOUNT(dim_product[product_name])
+
+--------------------------------------------------
+
+-- [23] KPI Profit Header   (Table: All_Measures)
+
+VAR _Sales = FORMAT (DIVIDE( [Total Sales],1000000) ,"0.00") & "M"
+VAR _Profit = FORMAT (DIVIDE( [Total Profit],1000000), "0.00") & "M"
+VAR _Margin = FORMAT ( [Profit Margin %], "0.0%" )
+VAR _Disc = FORMAT ( [Discount %], "0.0%" )
+
+VAR _YoYValue = [Sales YoY %]
+VAR _YoY = IF ( ISBLANK ( _YoYValue ), "-", FORMAT ( _YoYValue, "+0.0%;-0.0%;0.0%" ) )
+VAR _YoYColor =
+    SWITCH ( TRUE (), ISBLANK ( _YoYValue ), "#AAB8CC", _YoYValue < 0, "#E65353", "#20B58A" )
+
+VAR _CSS =
+"<style>
+body{margin:0;overflow:hidden;background:transparent;font-family:Segoe UI,sans-serif}
+.row{display:flex;gap:14px;padding:4px}
+.card{flex:1;background:linear-gradient(180deg,#102747,#071A33);border:1px solid #34445D;border-top:3px solid #F28C28;border-radius:14px;text-align:center;padding:12px 4px}
+.title{color:#AAB8CC;font-size:14px;font-weight:600}
+.value{font-size:30px;font-weight:700;margin-top:8px}
+</style>"
+
+RETURN
+_CSS &
+"<div class='row'>
+<div class='card'><div class='title'>💲 Total Sales</div><div class='value' style='color:#F28C28'>" & _Sales & "</div></div>
+<div class='card'><div class='title'>📅 Sales YoY</div><div class='value' style='color:" & _YoYColor & "'>" & _YoY & "</div></div>
+<div class='card'><div class='title'>📈 Total Profit</div><div class='value' style='color:#55A6DC'>" & _Profit & "</div></div>
+<div class='card'><div class='title'>📊 Profit Margin</div><div class='value' style='color:#FFFFFF'>" & _Margin & "</div></div>
+<div class='card'><div class='title'>🏷️ Avg Discount</div><div class='value' style='color:#DFA04B'>" & _Disc & "</div></div>
+</div>"
+
+--------------------------------------------------
+
+-- [24] Logo Header   (Table: All_Measures)
+
+"<style>body{margin:0;overflow:hidden;background:transparent;font-family:'Segoe UI',Arial;text-align:center;}</style>
+<svg width='44' height='44' viewBox='0 0 24 24' fill='none' stroke='#F28C28' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'>
+<path d='M22 8l-7-4-7 4v8l7 4 7-4zM8 8l7 4 7-4M15 12v8M1 9h4M2 12h3M3 15h2'/></svg>
+<div style='font-size:24px;font-weight:700;color:#FFFFFF'>DATA<span style='color:#F28C28'>CO</span></div>
+<div style='font-size:12px;color:#AAB8CC'>Executive Overview</div>"
+
+--------------------------------------------------
+
+-- [25] KPI Delivery Header   (Table: All_Measures)
+
+VAR _Orders = FORMAT ( [Orders], "#,0" )
+VAR _OnTime = FORMAT ( [On-Time %], "0.0%" )
+VAR _LatePct = FORMAT ( [Late Delivery %], "0.0%" )
+VAR _LateOrders = FORMAT ( [Late Orders], "#,0" )
+VAR _Delay = FORMAT ( [Avg Delay Days], "0.00" )
+
+VAR _CSS =
+"<style>
+body{margin:0;overflow:hidden;background:transparent;font-family:Segoe UI,sans-serif}
+.row{display:flex;gap:14px;padding:4px}
+.card{flex:1;background:linear-gradient(180deg,#102747,#071A33);border:1px solid #34445D;border-top:3px solid #F28C28;border-radius:14px;text-align:center;padding:12px 4px}
+.title{color:#AAB8CC;font-size:14px;font-weight:600}
+.value{font-size:30px;font-weight:700;margin-top:8px}
+</style>"
+
+RETURN
+_CSS &
+"<div class='row'>
+<div class='card'><div class='title'>📦 Total Orders</div><div class='value' style='color:#FFFFFF'>" & _Orders & "</div></div>
+<div class='card'><div class='title'>✅ On-Time</div><div class='value' style='color:#20B58A'>" & _OnTime & "</div></div>
+<div class='card'><div class='title'>🚚 Late Delivery</div><div class='value' style='color:#E65353'>" & _LatePct & "</div></div>
+<div class='card'><div class='title'>⚠️ Late Orders</div><div class='value' style='color:#F28C28'>" & _LateOrders & "</div></div>
+<div class='card'><div class='title'>⏱️ Avg Delay Days</div><div class='value' style='color:#DFA04B'>" & _Delay & "</div></div>
+</div>"
+
+--------------------------------------------------
+
+-- [26] KPI Web Logs Header   (Table: fact_order_items)
+
+VAR _Views = FORMAT ( [Page Views], "#,0" )
+VAR _Cart = FORMAT ( [Add to Cart], "#,0" )
+VAR _Rate = FORMAT ( [Add-to-Cart Rate], "0.0%" )
+VAR _Orders = FORMAT ( [Web Period Orders], "#,0" )
+
+VAR _CSS =
+"<style>
+body{margin:0;overflow:hidden;background:transparent;font-family:Segoe UI,sans-serif}
+.col{display:flex;flex-direction:column;gap:12px;padding:4px;height:100vh;box-sizing:border-box}
+.card{flex:1;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#102747,#071A33);border:1px solid #34445D;border-top:3px solid #F28C28;border-radius:14px;text-align:center;padding:6px}
+.title{color:#AAB8CC;font-size:14px;font-weight:600}
+.value{font-size:28px;font-weight:700;margin-top:6px}
+</style>"
+
+RETURN
+_CSS &
+"<div class='col'>
+<div class='card'><div class='title'>👁️ Page Views</div><div class='value' style='color:#55A6DC'>" & _Views & "</div></div>
+<div class='card'><div class='title'>🛒 Add to Cart</div><div class='value' style='color:#F28C28'>" & _Cart & "</div></div>
+<div class='card'><div class='title'>🎯 Add-to-Cart Rate</div><div class='value' style='color:#DFA04B'>" & _Rate & "</div></div>
+<div class='card'><div class='title'>✅ Web Period Orders</div><div class='value' style='color:#20B58A'>" & _Orders & "</div></div>
+</div>"
+
+
+
+--------------------------------------------------
+
+-- [27] Conversion Stage Value   (Table: Conversion Stages)
+
+SWITCH(
+    SELECTEDVALUE('Conversion Stages'[Stage]),
+    "Page Views", [Page Views],
+    "Add to Cart", [Add to Cart],
+    "Valid Orders", [Web Period Orders]
+)
+
+--------------------------------------------------
+
+-- [28] Web Period Orders   (Table: All_Measures)
+
+VAR MinD = CALCULATE(MIN(web_logs[date]), REMOVEFILTERS(web_logs))
+VAR MaxD = CALCULATE(MAX(web_logs[date]), REMOVEFILTERS(web_logs))
+RETURN
+CALCULATE(
+    DISTINCTCOUNT(fact_order_items[order_id]),
+    fact_orders[is_valid_shipment] = 1,
+    Dim_Date[Date] >= MinD && Dim_Date[Date] <= MaxD
+)
+
+--------------------------------------------------
+
+-- [29] Cover Title Card   (Table: All_Measures)
+"
+<style>
+  .cover-title-card {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    background: transparent;
+    border: 1px solid rgba(245, 130, 32, 0.35);
+    border-left: 6px solid #f58220;
+    border-radius: 18px;
+    padding: 22px 28px;
+    color: #f4f8fc;
+  }
+  .cover-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .cover-tag-blue {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(86, 180, 233, 0.16);
+    color: #56b4e9;
+    border: 1px solid rgba(86, 180, 233, 0.35);
+  }
+  .cover-tag-orange {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(245, 130, 32, 0.16);
+    color: #ff9e44;
+    border: 1px solid rgba(245, 130, 32, 0.4);
+  }
+  .cover-title-card h1 {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0 0 8px 0;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  }
+  .cover-title-card h1 span {
+    color: #f58220;
+  }
+  .cover-title-card p {
+    font-size: 14px;
+    color: #dbe7f5;
+    line-height: 1.6;
+    margin: 0;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.65);
+  }
+</style>
+
+<div class='cover-title-card'>
+  <div class='cover-badge-row'>
+    <span class='cover-tag-blue'>Supply Chain &amp; Digital Funnel</span>
+    <span class='cover-tag-orange'>3 Core Challenges Identified</span>
+  </div>
+  <h1>Supply Chain &amp; Conversion Diagnostics: <span>Where Are We Losing Profit, Speed &amp; Customers?</span></h1>
+  <p>Executive overview highlighting the core operational and digital bottlenecks across sales profitability, delivery performance, and customer conversion.</p>
+</div>
+"
+
+
+
+--------------------------------------------------
+
+-- [30] Cover Issues Cards   (Table: All_Measures)
+"
+<style>
+  .issues-grid {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    color: #f4f8fc;
+  }
+  .issue-box {
+    background: transparent;
+    border: 1px solid rgba(86, 180, 233, 0.28);
+    border-top: 4px solid #f58220;
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .issue-box.blue-accent {
+    border-top-color: #56b4e9;
+  }
+  .issue-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .issue-tag {
+    font-size: 11px;
+    font-weight: 700;
+    color: #ff9e44;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+  .issue-box.blue-accent .issue-tag {
+    color: #56b4e9;
+  }
+  .issue-heading {
+    font-size: 16.5px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: #ffffff;
+    margin: 0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  }
+  .issue-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(8, 19, 36, 0.45);
+    border: 1px solid rgba(86, 180, 233, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .issue-kpi {
+    background: rgba(6, 15, 29, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .issue-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: #f58220;
+    line-height: 1.1;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  }
+  .issue-box.blue-accent .issue-num {
+    color: #56b4e9;
+  }
+  .issue-sub {
+    font-size: 12px;
+    color: #dbe7f5;
+    text-align: right;
+    line-height: 1.4;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  }
+  .issue-text {
+    font-size: 13px;
+    color: #dbe7f5;
+    line-height: 1.55;
+    margin: 0;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  }
+  .issue-text strong {
+    color: #ffffff;
+  }
+  .issue-foot {
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .issue-foot span:last-child {
+    color: #f58220;
+    font-weight: 800;
+  }
+  .issue-box.blue-accent .issue-foot span:last-child {
+    color: #56b4e9;
+  }
+  @media (max-width: 980px) {
+    .issues-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class='issues-grid'>
+
+  <article class='issue-box'>
+    <div class='issue-head'>
+      <div>
+        <div class='issue-tag'>Issue 01 • Profitability</div>
+        <h2 class='issue-heading'>High Sales Volume vs. Low Profit Margin</h2>
+      </div>
+      <div class='issue-icon'>
+        <svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='#f58220' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>
+          <path d='M3 3v18h18'/>
+          <path d='m19 9-5 5-4-4-3 3'/>
+        </svg>
+      </div>
+    </div>
+
+    <div class='issue-kpi'>
+      <div class='issue-num'>12.0%</div>
+      <div class='issue-sub'>Profit Margin<br/>on <strong>36.78M</strong> Sales</div>
+    </div>
+
+    <p class='issue-text'>
+      Despite <strong>36.78M</strong> in sales and <strong>3.97M</strong> in profit, margin stays thin under a <strong>10.1%</strong> average discount, with <strong>18.7%</strong> of orders flagged as loss-making.
+    </p>
+
+    <div class='issue-foot'>
+      <span>Loss-Making Orders</span>
+      <span>18.7%</span>
+    </div>
+  </article>
+
+  <article class='issue-box'>
+    <div class='issue-head'>
+      <div>
+        <div class='issue-tag'>Issue 02 • Logistics &amp; Fulfillment</div>
+        <h2 class='issue-heading'>High Late Delivery Rate Across Shipments</h2>
+      </div>
+      <div class='issue-icon'>
+        <svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='#f58220' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>
+          <path d='M10 17h4V5H2v12h3'/>
+          <path d='M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5'/>
+          <circle cx='7.5' cy='17.5' r='2.5'/>
+          <circle cx='17.5' cy='17.5' r='2.5'/>
+        </svg>
+      </div>
+    </div>
+
+    <div class='issue-kpi'>
+      <div class='issue-num'>57.3%</div>
+      <div class='issue-sub'>Late Delivery Rate<br/><strong>36,048</strong> of <strong>62,897</strong> valid Orders</div>
+    </div>
+
+    <p class='issue-text'>
+      More than half of shipments arrive late versus only <strong>42.7%</strong> on time, with pronounced delays in modes such as <strong>First Class</strong> and <strong>Second Class</strong>.
+    </p>
+
+    <div class='issue-foot'>
+      <span>On-Time Delivery</span>
+      <span>42.7%</span>
+    </div>
+  </article>
+
+  <article class='issue-box blue-accent'>
+    <div class='issue-head'>
+      <div>
+        <div class='issue-tag'>Issue 03 • Funnel Conversion</div>
+        <h2 class='issue-heading'>Low Conversion From Views &amp; Cart to Orders</h2>
+      </div>
+      <div class='issue-icon'>
+        <svg width='28' height='28' viewBox='0 0 24 24' fill='none' stroke='#56b4e9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>
+          <circle cx='9' cy='21' r='1'/>
+          <circle cx='20' cy='21' r='1'/>
+          <path d='M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6'/>
+        </svg>
+      </div>
+    </div>
+
+    <div class='issue-kpi'>
+      <div class='issue-num'>2.9%</div>
+      <div class='issue-sub'>Order Conversion<br/><strong>9,683</strong> Orders / <strong>334,111</strong> Views</div>
+    </div>
+
+    <p class='issue-text'>
+      Out of <strong>334,111</strong> page views and <strong>132,617</strong> cart additions (<strong>39.7%</strong> add-to-cart rate), only a small share converts into period orders, signaling checkout friction.
+    </p>
+
+    <div class='issue-foot'>
+      <span>Add-to-Cart Rate</span>
+      <span>39.7%</span>
+    </div>
+  </article>
+
+</div>
+"
+
+
+--------------------------------------------------
+
+-- [31] Recommendations Cards   (Table: All_Measures)
+"
+<style>
+  .rec-grid {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 22px;
+    width: 100%;
+    color: #f4f8fc;
+  }
+  .rec-box {
+    flex: 1 1 0;
+    min-width: 0;
+    background: transparent;
+    border: 1px solid rgba(86, 180, 233, 0.28);
+    border-top: 4px solid #f58220;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .rec-box.blue-accent {
+    border-top-color: #56b4e9;
+  }
+  .rec-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rec-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #ff9e44;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+  .rec-box.blue-accent .rec-label {
+    color: #56b4e9;
+  }
+  .rec-heading {
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: #ffffff;
+    margin: 0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
+  }
+  .rec-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: rgba(8, 19, 36, 0.45);
+    border: 1px solid rgba(86, 180, 233, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .rec-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .rec-item {
+    background: rgba(6, 15, 29, 0.35);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    line-height: 1.48;
+    color: #dbe7f5;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
+  }
+  .rec-item strong {
+    display: block;
+    font-size: 12.5px;
+    color: #ffffff;
+    margin-bottom: 2px;
+  }
+  .rec-foot {
+    font-size: 11px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    padding: 7px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .rec-foot span:last-child {
+    color: #f58220;
+    font-weight: 800;
+  }
+  .rec-box.blue-accent .rec-foot span:last-child {
+    color: #56b4e9;
+  }
+</style>
+
+<div class='rec-grid'>
+
+  <!-- Pillar 01: Pricing & Profitability -->
+  <article class='rec-box'>
+    <div>
+      <div class='rec-head'>
+        <div>
+          <div class='rec-label'>Action 01 • Profitability</div>
+          <h2 class='rec-heading'>Tighten Discounts &amp; Protect Margin</h2>
+        </div>
+        <div class='rec-icon'>
+          <svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='#f58220' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>
+            <path d='M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6'/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <ul class='rec-list'>
+      <li class='rec-item'>
+        <strong>Reduce Unprofitable Discounts</strong>
+        Cut or remove discounts on items where discount depth exceeds margin or pushes orders into loss.
+      </li>
+      <li class='rec-item'>
+        <strong>Guard Loss-Making Orders</strong>
+        Set minimum margin floors and tie promotions to higher-profit items or order thresholds.
+      </li>
+    </ul>
+
+    <div class='rec-foot'>
+      <span>Target Impact</span>
+      <span>Higher Net Margin</span>
+    </div>
+  </article>
+
+  <!-- Pillar 02: Delivery Commitments & SLA -->
+  <article class='rec-box'>
+    <div>
+      <div class='rec-head'>
+        <div>
+          <div class='rec-label'>Action 02 • Delivery &amp; Fulfillment</div>
+          <h2 class='rec-heading'>Align Delivery Promises With Reality</h2>
+        </div>
+        <div class='rec-icon'>
+          <svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='#f58220' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>
+            <circle cx='12' cy='12' r='10'/>
+            <polyline points='12 6 12 12 16 14'/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <ul class='rec-list'>
+      <li class='rec-item'>
+        <strong>Reconsider Same-Day / Fast Promises</strong>
+        Discontinue or limit unrealistic fast/same-day delivery promises where fulfillment lags.
+      </li>
+      <li class='rec-item'>
+        <strong>Fix High-Delay Shipping Modes</strong>
+        Review First and Second Class schedules and set realistic delivery windows customers can trust.
+      </li>
+    </ul>
+
+    <div class='rec-foot'>
+      <span>Target Impact</span>
+      <span>Lower Delay Rate</span>
+    </div>
+  </article>
+
+  <!-- Pillar 03: Funnel & Checkout Conversion -->
+  <article class='rec-box blue-accent'>
+    <div>
+      <div class='rec-head'>
+        <div>
+          <div class='rec-label'>Action 03 • Funnel Conversion</div>
+          <h2 class='rec-heading'>Convert Cart Interest Into Orders</h2>
+        </div>
+        <div class='rec-icon'>
+          <svg width='22' height='22' viewBox='0 0 24 24' fill='none' stroke='#56b4e9' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'>
+            <polyline points='22 7 13.5 15.5 8.5 10.5 2 17'/>
+            <polyline points='16 7 22 7 22 13'/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <ul class='rec-list'>
+      <li class='rec-item'>
+        <strong>Clear Costs &amp; Dates Early</strong>
+        Show transparent shipping fees and realistic delivery dates before checkout to cut drop-offs.
+      </li>
+      <li class='rec-item'>
+        <strong>Optimize High-Engagement Items</strong>
+        Improve product pages and checkout flow for items with strong views and cart additions.
+      </li>
+    </ul>
+
+    <div class='rec-foot'>
+      <span>Target Impact</span>
+      <span>Higher Conversion</span>
+    </div>
+  </article>
+
+</div>
+"
+
+
+--------------------------------------------------
+
+-- [32] Recommendations Title Card   (Table: All_Measures)
+"
+<style>
+  .rec-title-card {
+    font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+    background: transparent;
+    border: 1px solid rgba(245, 130, 32, 0.35);
+    border-left: 6px solid #f58220;
+    border-radius: 18px;
+    padding: 20px 26px;
+    color: #f4f8fc;
+  }
+  .rec-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .rec-tag-blue {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(86, 180, 233, 0.16);
+    color: #56b4e9;
+    border: 1px solid rgba(86, 180, 233, 0.35);
+  }
+  .rec-tag-orange {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(245, 130, 32, 0.16);
+    color: #ff9e44;
+    border: 1px solid rgba(245, 130, 32, 0.4);
+  }
+  .rec-title-card h1 {
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.25;
+    margin: 0 0 6px 0;
+    color: #ffffff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+  }
+  .rec-title-card h1 span {
+    color: #f58220;
+  }
+  .rec-title-card p {
+    font-size: 13.5px;
+    color: #dbe7f5;
+    line-height: 1.55;
+    margin: 0;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  }
+</style>
+
+<div class='rec-title-card'>
+  <div class='rec-badge-row'>
+    <span class='rec-tag-blue'>Action Plan &amp; Optimization</span>
+    <span class='rec-tag-orange'>Targeted Interventions</span>
+  </div>
+  <h1>Strategic Recommendations: <span>Fixing Margin Leakage, Delivery Delays &amp; Funnel Drop-Off</span></h1>
+  <p>Practical actions prioritized across pricing governance, delivery commitments, and checkout conversion to turn diagnostics into measurable gains.</p>
+</div>
+"
+
+
+--------------------------------------------------
