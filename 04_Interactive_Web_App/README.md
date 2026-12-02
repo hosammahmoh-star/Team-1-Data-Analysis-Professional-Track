@@ -60,9 +60,11 @@ Browser (plain HTML and JavaScript) -> Google Apps Script web service -> Google 
     firebase.json          hosting settings
     firebaserc             project settings (rename to .firebaserc to use with the Firebase CLI)
   mobile_app/
-    README.md   APK link and install steps
+    README.md            APK link and install steps
     capacitor.config.json  Android wrapper settings
     package.json           Capacitor dependencies
+  apps_script/
+    Code.gs              Google Apps Script web service
 ```
 
 The APK file itself is on Google Drive (see Links), not in this repository.
@@ -88,4 +90,4 @@ The APK file itself is on Google Drive (see Links), not in this repository.
 
 ## Team
 
-Mohamed Alaa Eldin Tawfik, Abdullah Mahmoud Soliman, Ibrahim Mohamed Kamel, Amira Fawzy Yacoub, Fatma Mohamad Ahmad and Hossam Mahmoud Mohamed (team leader, machine learning and web app). Supervisor: Dr. Eman Ghanem.
+Eng. Mohamed Alaa Eldin Tawfik, Eng. Abdullah Mahmoud Soliman, Eng. Ibrahim Mohamed Kamel, Dr. Amira Fawzy Yacoub, Dr. Fatma Mohamad Ahmad and Eng. Hossam Mahmoud Mohamed (machine learning and web app). Supervisor: Dr. Eman Ghanem.
