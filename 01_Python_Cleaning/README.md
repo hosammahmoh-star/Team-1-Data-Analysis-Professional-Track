@@ -37,8 +37,8 @@ installed the notebooks fall back to openpyxl.
 
 1. **Orders.** The file is not UTF-8, so it is read with `cp1252`. Three rows where the state
    and zip code had shifted into the wrong columns are repaired. Twelve columns that carry
-   nothing usable are dropped and five are added (year, month name, day name, shipping delay
-   days, and the profit ratio). Country names are translated from Spanish to English and
+   nothing usable are dropped and five are added: order_year, order_month, order_month_name,
+   order_day_name and shipping_delay_days. Country names are translated from Spanish to English and
    accents removed. Empty cells go from 336,209 to 0.
 2. **Web access logs.** Duplicate lines are removed, the single `url` column is split into
    product, category and action (view or add_to_cart), and the timestamp is parsed into date,
@@ -84,7 +84,6 @@ tables above.
 
 ## Source
 
-The orders dataset is the public DataCo Smart Supply Chain dataset: Constante, F., Silva, F.,
-Pereira, A. (2019). *DataCo Smart Supply Chain for Big Data Analysis*. Mendeley Data,
-Version 5. DOI 10.17632/8gx2fvg2k6.5.
+The dataset used for the submission is the public Kaggle dataset:
+[DataCo Smart Supply Chain for Big Data Analysis](https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis).
 
