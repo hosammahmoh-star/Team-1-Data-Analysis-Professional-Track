@@ -2,7 +2,7 @@
 
 Power BI dashboard for the DataCo Smart Supply Chain project. It reads the views of the SQL database (`02_sql_database`) and answers three questions: where we lose profit, where deliveries are late, and where customers drop off.
 
-File: [`PowerBI_Dashboard.pdf`](PowerBI_Dashboard.pdf) (5 pages, export of the report)
+Files: [`PowerBI_Dashboard.pdf`](PowerBI_Dashboard.pdf) (5 pages, export of the report) and [`DAX_Measures.txt`](DAX_Measures.txt) (32 measures).
 
 ## Pages
 
@@ -24,4 +24,4 @@ File: [`PowerBI_Dashboard.pdf`](PowerBI_Dashboard.pdf) (5 pages, export of the r
 
 ## Data and model
 
-The report uses the star schema in `02_sql_database` (fact tables for orders and order items, dimensions for product, category, department and customer, and the web logs). [PENDING: add the .pbix file if the team wants to share it]
+The report uses the star schema in `02_sql_database` (fact tables for orders and order items, dimensions for product, category, department and customer, and the web logs). The 32 DAX measures are listed in `DAX_Measures.txt`.
